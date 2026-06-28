@@ -1,0 +1,330 @@
+name: 'Authentication — Connexion'
+description: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/login
+    metadata:
+      custom: []
+      groupName: 'Authentication — Connexion'
+      groupDescription: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: Connexion
+      description: |-
+        Authentifie un utilisateur et retourne un Bearer token. Si la 2FA est activée,
+        retourne un `challenge_token` temporaire à utiliser sur `/two-factor/challenge`.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: ''
+        required: true
+        example: jean.dupont@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: ''
+        required: true
+        example: Secret12!
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: jean.dupont@example.com
+      password: Secret12!
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"access_token":"1|abc123...","token_type":"Bearer","user":{"id":"uuid","first_name":"Jean","last_name":"Dupont","email":"jean.dupont@example.com","roles":["member"]}}'
+        headers: []
+        description: 'Connexion réussie'
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Authentification à deux facteurs requise.","two_factor":true,"challenge_token":"2|xyz789..."}'
+        headers: []
+        description: '2FA requise'
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Ces identifiants ne correspondent à aucun compte."}'
+        headers: []
+        description: 'Identifiants invalides'
+      -
+        custom: []
+        status: 403
+        content: '{"message":"Veuillez vérifier votre adresse email avant de vous connecter."}'
+        headers: []
+        description: 'Email non vérifié ou compte désactivé'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/forgot-password
+    metadata:
+      custom: []
+      groupName: 'Authentication — Connexion'
+      groupDescription: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Mot de passe oublié'
+      description: |-
+        Envoie un code OTP de réinitialisation par email.
+        Réponse identique que l'email existe ou non (protection anti-énumération).
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: ''
+        required: true
+        example: jean.dupont@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: jean.dupont@example.com
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Si cet email existe, un code de réinitialisation a été envoyé."}'
+        headers: []
+        description: 'Code envoyé'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/reset-password
+    metadata:
+      custom: []
+      groupName: 'Authentication — Connexion'
+      groupDescription: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Réinitialiser le mot de passe'
+      description: |-
+        Applique le nouveau mot de passe via le code OTP reçu par email.
+        Tous les tokens existants sont révoqués.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: ''
+        required: true
+        example: jean.dupont@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      code:
+        custom: []
+        name: code
+        description: 'Code OTP reçu par email'
+        required: true
+        example: '654321'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: ''
+        required: true
+        example: NewSecret12!
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password_confirmation:
+        custom: []
+        name: password_confirmation
+        description: ''
+        required: true
+        example: NewSecret12!
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: jean.dupont@example.com
+      code: '654321'
+      password: NewSecret12!
+      password_confirmation: NewSecret12!
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Mot de passe réinitialisé avec succès."}'
+        headers: []
+        description: 'Mot de passe réinitialisé'
+      -
+        custom: []
+        status: 422
+        content: '{"message":"Le code OTP est invalide ou a expiré."}'
+        headers: []
+        description: 'Code invalide ou expiré'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/two-factor/challenge
+    metadata:
+      custom: []
+      groupName: 'Authentication — Connexion'
+      groupDescription: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Challenge 2FA'
+      description: |-
+        Échange le `challenge_token` (reçu au login) + un code TOTP valide
+        contre un Bearer token complet.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      code:
+        custom: []
+        name: code
+        description: 'Code TOTP à 6 chiffres'
+        required: true
+        example: '123456'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      code: '123456'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"access_token":"3|def456...","token_type":"Bearer","user":{"id":"uuid","email":"jean.dupont@example.com"}}'
+        headers: []
+        description: 'Token émis'
+      -
+        custom: []
+        status: 422
+        content: '{"message":"Le code OTP est invalide ou a expiré."}'
+        headers: []
+        description: 'Code invalide'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/logout
+    metadata:
+      custom: []
+      groupName: 'Authentication — Connexion'
+      groupDescription: 'Connexion, déconnexion et réinitialisation du mot de passe.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: Déconnexion
+      description: 'Révoque le Bearer token actuel.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Déconnexion réussie."}'
+        headers: []
+        description: 'Déconnexion réussie'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

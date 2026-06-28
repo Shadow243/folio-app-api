@@ -1,0 +1,551 @@
+name: 'Organisations — Membres'
+description: 'Gestion des membres, rôles et permissions de saisie.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/organisations/{organisation_id}/members'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lister les membres'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Liste des membres avec leurs rôles et permissions'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/organisations/{organisation_id}/members'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Inviter un membre'
+      description: "Ajoute un utilisateur existant à l'organisation. L'utilisateur doit avoir un compte."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: ''
+        required: true
+        example: marie.dupont@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      role:
+        custom: []
+        name: role
+        description: 'admin | member | viewer'
+        required: true
+        example: member
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: marie.dupont@example.com
+      role: member
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: null
+        headers: []
+        description: 'Membre ajouté'
+      -
+        custom: []
+        status: 409
+        content: null
+        headers: []
+        description: 'Utilisateur déjà membre'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/organisations/{organisation_id}/members/{user_id}/role'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Changer le rôle d'un membre"
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user_id:
+        custom: []
+        name: user_id
+        description: 'The ID of the user.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user:
+        custom: []
+        name: user
+        description: 'UUID du membre'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      user_id: architecto
+      organisation: uuid
+      user: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      role:
+        custom: []
+        name: role
+        description: 'admin | member | viewer'
+        required: true
+        example: viewer
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      role: viewer
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Rôle mis à jour."}'
+        headers: []
+        description: 'Rôle mis à jour'
+      -
+        custom: []
+        status: 422
+        content: null
+        headers: []
+        description: 'Impossible de retirer le dernier administrateur'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/organisations/{organisation_id}/members/{user_id}/permissions'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Définir les permissions de saisie d'un membre"
+      description: |-
+        Accorde ou révoque le droit de soumettre des transactions, avec un plafond optionnel.
+        Les transactions soumises par ce membre passeront en attente de validation par un admin.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user_id:
+        custom: []
+        name: user_id
+        description: 'The ID of the user.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user:
+        custom: []
+        name: user
+        description: 'UUID du membre'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      user_id: architecto
+      organisation: uuid
+      user: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      can_submit_transactions:
+        custom: []
+        name: can_submit_transactions
+        description: ''
+        required: true
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      transaction_limit:
+        custom: []
+        name: transaction_limit
+        description: 'Plafond en centimes (0 = illimité)'
+        required: true
+        example: 50000
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      can_submit_transactions: true
+      transaction_limit: 50000
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Permissions mises à jour."}'
+        headers: []
+        description: 'Permissions mises à jour'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/organisations/{organisation_id}/members/{user_id}'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Retirer un membre'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user_id:
+        custom: []
+        name: user_id
+        description: 'The ID of the user.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      user:
+        custom: []
+        name: user
+        description: 'UUID du membre à retirer'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      user_id: architecto
+      organisation: uuid
+      user: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Membre retiré."}'
+        headers: []
+        description: 'Membre retiré'
+      -
+        custom: []
+        status: 422
+        content: null
+        headers: []
+        description: 'Impossible de retirer le dernier administrateur'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/organisations/{organisation_id}/leave'
+    metadata:
+      custom: []
+      groupName: 'Organisations — Membres'
+      groupDescription: 'Gestion des membres, rôles et permissions de saisie.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Quitter une organisation'
+      description: "L'utilisateur connecté quitte l'organisation. Interdit si dernier admin."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Vous avez quitté l''organisation."}'
+        headers: []
+        description: "Vous avez quitté l'organisation"
+      -
+        custom: []
+        status: 422
+        content: null
+        headers: []
+        description: 'Impossible de quitter : vous êtes le dernier administrateur'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

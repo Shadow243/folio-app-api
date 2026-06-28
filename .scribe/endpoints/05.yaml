@@ -1,0 +1,569 @@
+name: Comptes
+description: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/organisations/{organisation_id}/accounts'
+    metadata:
+      custom: []
+      groupName: Comptes
+      groupDescription: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Créer un compte'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: ''
+        required: true
+        example: 'MTN MoMo'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'bank | mobile_money | cash'
+        required: true
+        example: mobile_money
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      currency:
+        custom: []
+        name: currency
+        description: 'Code ISO 4217'
+        required: false
+        example: XAF
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      initial_balance:
+        custom: []
+        name: initial_balance
+        description: 'Solde initial en centimes'
+        required: false
+        example: 150000
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: ''
+        required: false
+        example: device-phone-mobile
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: 'Couleur hex'
+        required: false
+        example: '#F59E0B'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Mon compte Mobile Money principal'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'MTN MoMo'
+      type: mobile_money
+      currency: XAF
+      initial_balance: 150000
+      icon: device-phone-mobile
+      color: '#F59E0B'
+      description: 'Mon compte Mobile Money principal'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: null
+        headers: []
+        description: 'Compte créé'
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Réservé aux administrateurs'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/organisations/{organisation_id}/accounts/{id}'
+    metadata:
+      custom: []
+      groupName: Comptes
+      groupDescription: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Détails d'un compte"
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the account.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      account:
+        custom: []
+        name: account
+        description: 'UUID du compte'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      id: architecto
+      organisation: uuid
+      account: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Détails du compte'
+      -
+        custom: []
+        status: 404
+        content: null
+        headers: []
+        description: 'Compte introuvable'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/organisations/{organisation_id}/accounts/{id}'
+    metadata:
+      custom: []
+      groupName: Comptes
+      groupDescription: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Modifier un compte'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the account.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      account:
+        custom: []
+        name: account
+        description: 'UUID du compte'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      id: architecto
+      organisation: uuid
+      account: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: ''
+        required: false
+        example: 'Nouveau nom'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      icon:
+        custom: []
+        name: icon
+        description: 'Must not be greater than 50 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: ''
+        required: false
+        example: '#2563EB'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'Must not be greater than 500 characters.'
+        required: false
+        example: 'Accusantium harum mollitia modi deserunt aut ab.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Nouveau nom'
+      icon: 'n'
+      color: '#2563EB'
+      description: 'Accusantium harum mollitia modi deserunt aut ab.'
+      is_active: true
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Compte mis à jour'
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Réservé aux administrateurs'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/organisations/{organisation_id}/accounts/{id}'
+    metadata:
+      custom: []
+      groupName: Comptes
+      groupDescription: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Supprimer un compte'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the account.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      account:
+        custom: []
+        name: account
+        description: 'UUID du compte'
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      id: architecto
+      organisation: uuid
+      account: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Compte supprimé."}'
+        headers: []
+        description: 'Compte supprimé'
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Réservé aux administrateurs'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/organisations/{organisation_id}/accounts'
+    metadata:
+      custom: []
+      groupName: Comptes
+      groupDescription: "Gestion des comptes financiers d'une organisation (banque, Mobile Money, caisse)."
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Lister les comptes d'une organisation"
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      organisation_id:
+        custom: []
+        name: organisation_id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      organisation_id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Liste des comptes'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

@@ -1,0 +1,424 @@
+name: Organisations
+description: 'Gestion des organisations (famille, entreprise, association).'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/organisations
+    metadata:
+      custom: []
+      groupName: Organisations
+      groupDescription: 'Gestion des organisations (famille, entreprise, association).'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lister mes organisations'
+      description: "Retourne toutes les organisations dont l'utilisateur est membre."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Liste des organisations'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/organisations
+    metadata:
+      custom: []
+      groupName: Organisations
+      groupDescription: 'Gestion des organisations (famille, entreprise, association).'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Créer une organisation'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: ''
+        required: true
+        example: 'Famille Dupont'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'family | business | association'
+        required: true
+        example: family
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Notre organisation familiale'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: 'fr ou en'
+        required: false
+        example: fr
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Famille Dupont'
+      type: family
+      description: 'Notre organisation familiale'
+      locale: fr
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: null
+        headers: []
+        description: 'Organisation créée'
+      -
+        custom: []
+        status: 422
+        content: null
+        headers: []
+        description: 'Validation échouée'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/organisations/{id}'
+    metadata:
+      custom: []
+      groupName: Organisations
+      groupDescription: 'Gestion des organisations (famille, entreprise, association).'
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Détails d'une organisation"
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: "Détails de l'organisation"
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Pas membre de cette organisation'
+      -
+        custom: []
+        status: 404
+        content: null
+        headers: []
+        description: 'Organisation introuvable'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/organisations/{id}'
+    metadata:
+      custom: []
+      groupName: Organisations
+      groupDescription: 'Gestion des organisations (famille, entreprise, association).'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Modifier une organisation'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: ''
+        required: false
+        example: 'Nouveau nom'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: ''
+        required: false
+        example: family
+        type: string
+        enumValues:
+          - family
+          - business
+          - association
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Nouvelle description'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: fr
+        type: string
+        enumValues:
+          - fr
+          - en
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Nouveau nom'
+      type: family
+      description: 'Nouvelle description'
+      locale: fr
+      is_active: false
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: null
+        headers: []
+        description: 'Organisation mise à jour'
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Réservé aux administrateurs'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/organisations/{id}'
+    metadata:
+      custom: []
+      groupName: Organisations
+      groupDescription: 'Gestion des organisations (famille, entreprise, association).'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Supprimer une organisation'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the organisation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      organisation:
+        custom: []
+        name: organisation
+        description: "UUID de l'organisation"
+        required: true
+        example: uuid
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: architecto
+      organisation: uuid
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"message":"Organisation supprimée."}'
+        headers: []
+        description: 'Organisation supprimée'
+      -
+        custom: []
+        status: 403
+        content: null
+        headers: []
+        description: 'Réservé aux administrateurs'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
