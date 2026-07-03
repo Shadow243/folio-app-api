@@ -32,5 +32,7 @@
 
     "account.not_found": "Compte introuvable.",
     "account.insufficient_balance": "Solde insuffisant pour effectuer cette opération.",
-    "account.deleted": "Compte supprimé avec succès."
+    "account.deleted": "Compte supprimé avec succès.",
+
+    "chat.poll_closed": "Ce sondage est fermé."
 }

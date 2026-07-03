@@ -28,10 +28,11 @@ class TransactionController extends Controller
     {
         $this->authorize('viewAny', [Transaction::class, $organisation]);
 
-        $status    = $request->enum('status', TransactionStatus::class);
+        $status = $request->enum('status', TransactionStatus::class);
         $accountId = $request->string('account_id')->value() ?: null;
+        $projectId = $request->string('project_id')->value() ?: null;
 
-        $transactions = $action->execute($organisation, $accountId, $status);
+        $transactions = $action->execute($organisation, $accountId, $status, $projectId);
 
         return TransactionResource::collection($transactions);
     }

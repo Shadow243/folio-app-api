@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Chat;
+
+use App\Actions\Chat\DeleteMessageAction;
+use App\Actions\Chat\ListMessagesAction;
+use App\Actions\Chat\ReactToMessageAction;
+use App\Actions\Chat\SendMessageAction;
+use App\Actions\Chat\UnreactToMessageAction;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Chat\MessageResource;
+use App\Models\Conversation;
+use App\Models\Message;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class MessageController extends Controller
+{
+    public function index(Request $request, Conversation $conversation, ListMessagesAction $action): AnonymousResourceCollection
+    {
+        $limit = (int) $request->integer('limit', 30);
+        $beforeId = $request->string('before')->value() ?: null;
+
+        $messages = $action->execute($request->user(), $conversation, $beforeId, $limit);
+
+        return MessageResource::collection($messages);
+    }
+
+    public function store(Request $request, Conversation $conversation, SendMessageAction $action): JsonResponse
+    {
+        $data = $request->validate([
+            'type' => ['sometimes', 'in:text,poll'],
+            'body' => ['required_if:type,text', 'nullable', 'string', 'max:4000'],
+            'poll' => ['required_if:type,poll', 'array'],
+            'poll.question' => ['required_if:type,poll', 'string', 'max:255'],
+            'poll.options' => ['required_if:type,poll', 'array', 'min:2'],
+            'poll.options.*' => ['string', 'max:150'],
+            'poll.allow_multiple' => ['sometimes', 'boolean'],
+        ]);
+
+        $message = $action->execute($request->user(), $conversation, $data);
+
+        return response()->json(new MessageResource($message), 201);
+    }
+
+    public function destroy(Request $request, Conversation $conversation, Message $message, DeleteMessageAction $action): JsonResponse
+    {
+        $action->execute($request->user(), $message);
+
+        return response()->json(null, 204);
+    }
+
+    public function react(Request $request, Conversation $conversation, Message $message, ReactToMessageAction $action): JsonResponse
+    {
+        $data = $request->validate(['emoji' => ['required', 'string']]);
+
+        $reaction = $action->execute($request->user(), $message, $data['emoji']);
+
+        return response()->json($reaction, 201);
+    }
+
+    public function unreact(Request $request, Conversation $conversation, Message $message, UnreactToMessageAction $action): JsonResponse
+    {
+        $action->execute($request->user(), $message);
+
+        return response()->json(null, 204);
+    }
+}

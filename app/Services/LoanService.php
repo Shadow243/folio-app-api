@@ -10,6 +10,8 @@ use App\Models\Loan;
 use App\Models\LoanRepayment;
 use App\Models\Organisation;
 use App\Models\User;
+use App\Notifications\LoanCreatedNotification;
+use App\Notifications\LoanRepaymentNotification;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -21,18 +23,18 @@ class LoanService
         $amount = (int) $data['amount'];
 
         $loan = Loan::create([
-            'organisation_id'  => $organisation->id,
-            'direction'        => $data['direction'],
-            'contact_name'     => $data['contact_name'],
-            'contact_phone'    => $data['contact_phone'] ?? null,
-            'amount'           => $amount,
+            'organisation_id' => $organisation->id,
+            'direction' => $data['direction'],
+            'contact_name' => $data['contact_name'],
+            'contact_phone' => $data['contact_phone'] ?? null,
+            'amount' => $amount,
             'amount_remaining' => $amount,
-            'currency'         => $data['currency'],
-            'account_id'       => $data['account_id'] ?? null,
-            'status'           => LoanStatus::Active->value,
-            'due_date'         => $data['due_date'] ?? null,
-            'description'      => $data['description'] ?? null,
-            'loaned_at'        => $data['loaned_at'] ?? now(),
+            'currency' => $data['currency'],
+            'account_id' => $data['account_id'] ?? null,
+            'status' => LoanStatus::Active->value,
+            'due_date' => $data['due_date'] ?? null,
+            'description' => $data['description'] ?? null,
+            'loaned_at' => $data['loaned_at'] ?? now(),
         ]);
 
         // Débiter/créditer le compte source si spécifié
@@ -42,12 +44,26 @@ class LoanService
                 // borrowed = on reçoit l'argent (crédit), lent = on donne l'argent (débit)
                 match ($loan->direction->value) {
                     'borrowed' => $account->credit($amount),
-                    'lent'     => $account->debit($amount),
+                    'lent' => $account->debit($amount),
                 };
             }
         }
 
-        return $loan->load('account');
+        $fresh = $loan->load('account');
+
+        // Notifier tous les membres de l'organisation
+        $push = app(ExpoPushService::class);
+        $org = $loan->organisation;
+        $members = $org->users()->where('users.id', '!=', $creator->id)->get();
+        $members->each(fn (User $m) => $m->notify(new LoanCreatedNotification($fresh, $creator)));
+        $push->sendToUsers(
+            $members,
+            $fresh->direction->value === 'borrowed' ? '💸 Nouvelle dette enregistrée' : '💰 Nouvelle créance enregistrée',
+            "{$creator->full_name} : ".number_format($fresh->amount / 100, 0, '.', ' ')." {$fresh->currency} — {$fresh->contact_name}",
+            ['type' => 'loan_created', 'loan_id' => $fresh->id]
+        );
+
+        return $fresh;
     }
 
     /** @param array<string, mixed> $data */
@@ -55,40 +71,53 @@ class LoanService
     {
         $amount = (int) $data['amount'];
 
-        return DB::transaction(function () use ($loan, $repayer, $data, $amount): LoanRepayment {
+        // Transaction DB pour le paiement
+        $repayment = DB::transaction(function () use ($loan, $repayer, $data, $amount): LoanRepayment {
             $repayment = LoanRepayment::create([
-                'loan_id'        => $loan->id,
-                'amount'         => $amount,
-                'currency'       => $loan->currency,
+                'loan_id' => $loan->id,
+                'amount' => $amount,
+                'currency' => $loan->currency,
                 'payment_method' => $data['payment_method'],
-                'account_id'     => $data['account_id'] ?? null,
-                'description'    => $data['description'] ?? null,
-                'created_by'     => $repayer->id,
-                'repaid_at'      => $data['repaid_at'] ?? now(),
+                'account_id' => $data['account_id'] ?? null,
+                'description' => $data['description'] ?? null,
+                'created_by' => $repayer->id,
+                'repaid_at' => $data['repaid_at'] ?? now(),
             ]);
 
-            // Mettre à jour le solde restant du prêt
             $newRemaining = max(0, $loan->amount_remaining - $amount);
             $loan->update([
                 'amount_remaining' => $newRemaining,
-                'status'           => $newRemaining <= 0 ? LoanStatus::Paid->value : $loan->status->value,
-                'paid_at'          => $newRemaining <= 0 ? now() : null,
+                'status' => $newRemaining <= 0 ? LoanStatus::Paid->value : $loan->status->value,
+                'paid_at' => $newRemaining <= 0 ? now() : null,
             ]);
 
-            // Mettre à jour le compte si spécifié
             if ($data['payment_method'] === 'account' && isset($data['account_id'])) {
                 $account = Account::find($data['account_id']);
                 if ($account) {
-                    // borrowed = je rembourse = débit du compte; lent = je reçois = crédit
                     match ($loan->direction->value) {
                         'borrowed' => $account->debit(min($amount, $account->balance)),
-                        'lent'     => $account->credit($amount),
+                        'lent' => $account->credit($amount),
                     };
                 }
             }
 
             return $repayment->load('account');
         });
+
+        // Notifications après la transaction (hors DB transaction)
+        $loanFresh = $loan->fresh();
+        $push = app(ExpoPushService::class);
+        $org = $loan->organisation;
+        $members = $org->users()->where('users.id', '!=', $repayer->id)->get();
+        $members->each(fn (User $m) => $m->notify(new LoanRepaymentNotification($loanFresh, $repayment, $repayer)));
+        $push->sendToUsers(
+            $members,
+            $loanFresh->amount_remaining <= 0 ? '🎉 Prêt entièrement remboursé !' : '💳 Remboursement enregistré',
+            "{$repayer->full_name} : ".number_format($repayment->amount / 100, 0, '.', ' ')." {$loanFresh->currency} ({$loanFresh->contact_name})",
+            ['type' => 'loan_repayment', 'loan_id' => $loanFresh->id]
+        );
+
+        return $repayment;
     }
 
     /** @return LengthAwarePaginator<Loan> */

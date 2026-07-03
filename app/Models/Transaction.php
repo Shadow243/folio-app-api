@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'organisation_id', 'account_id', 'to_account_id',
+    'organisation_id', 'account_id', 'to_account_id', 'project_id',
     'type', 'status', 'amount', 'currency',
     'category', 'description', 'reference',
     'submitted_by', 'approved_by', 'rejected_by', 'rejection_reason',
@@ -31,11 +31,16 @@ class Transaction extends Model
     protected function casts(): array
     {
         return [
-            'type'           => TransactionType::class,
-            'status'         => TransactionStatus::class,
-            'amount'         => 'integer',
-            'transacted_at'  => 'datetime',
+            'type' => TransactionType::class,
+            'status' => TransactionStatus::class,
+            'amount' => 'integer',
+            'transacted_at' => 'datetime',
         ];
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function account(): BelongsTo

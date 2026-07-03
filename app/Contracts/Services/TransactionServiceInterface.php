@@ -26,6 +26,7 @@ interface TransactionServiceInterface
         ?string $accountId = null,
         ?TransactionStatus $status = null,
         int $perPage = 20,
+        ?string $projectId = null,
     ): LengthAwarePaginator;
 
     /** @return Collection<int, Transaction> */

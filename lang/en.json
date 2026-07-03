@@ -32,5 +32,7 @@
 
     "account.not_found": "Account not found.",
     "account.insufficient_balance": "Insufficient balance to complete this operation.",
-    "account.deleted": "Account deleted successfully."
+    "account.deleted": "Account deleted successfully.",
+
+    "chat.poll_closed": "This poll is closed."
 }
