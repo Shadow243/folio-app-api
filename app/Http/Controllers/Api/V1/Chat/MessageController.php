@@ -32,13 +32,23 @@ class MessageController extends Controller
     public function store(Request $request, Conversation $conversation, SendMessageAction $action): JsonResponse
     {
         $data = $request->validate([
-            'type' => ['sometimes', 'in:text,poll'],
+            'type' => ['sometimes', 'in:text,poll,attachment,share'],
             'body' => ['required_if:type,text', 'nullable', 'string', 'max:4000'],
+
             'poll' => ['required_if:type,poll', 'array'],
             'poll.question' => ['required_if:type,poll', 'string', 'max:255'],
             'poll.options' => ['required_if:type,poll', 'array', 'min:2'],
             'poll.options.*' => ['string', 'max:150'],
             'poll.allow_multiple' => ['sometimes', 'boolean'],
+
+            'attachment' => ['required_if:type,attachment', 'array'],
+            'attachment.kind' => ['required_if:type,attachment', 'in:image,document'],
+            'attachment.data' => ['required_if:type,attachment', 'string'],
+            'attachment.filename' => ['required_if:type,attachment', 'string', 'max:255'],
+
+            'share' => ['required_if:type,share', 'array'],
+            'share.shareable_type' => ['required_if:type,share', 'in:contribution_group,project'],
+            'share.shareable_id' => ['required_if:type,share', 'uuid'],
         ]);
 
         $message = $action->execute($request->user(), $conversation, $data);
