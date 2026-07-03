@@ -78,6 +78,7 @@ it('shares a contribution group as a message with a denormalized snapshot', func
     Sanctum::actingAs($sender, ['*']);
 
     $organisation = Organisation::factory()->create(['created_by' => $sender->id]);
+    $organisation->users()->attach($sender->id, ['role' => 'admin', 'joined_at' => now()]);
     $group = ContributionGroup::create([
         'organisation_id' => $organisation->id,
         'name' => 'Tontine du mois',
@@ -111,6 +112,7 @@ it('forbids sharing an entity from an organisation the sender does not belong to
     Sanctum::actingAs($owner, ['*']);
 
     $organisation = Organisation::factory()->create(['created_by' => $owner->id]);
+    $organisation->users()->attach($owner->id, ['role' => 'admin', 'joined_at' => now()]);
     $project = Project::create([
         'organisation_id' => $organisation->id,
         'name' => 'Voyage',
