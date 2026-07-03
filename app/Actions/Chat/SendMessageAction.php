@@ -17,10 +17,11 @@ class SendMessageAction
     /** @param array<string, mixed> $data */
     public function execute(User $sender, Conversation $conversation, array $data): Message
     {
-        if (($data['type'] ?? 'text') === MessageType::Poll->value) {
-            return $this->service->sendPoll($sender, $conversation, $data['poll']);
-        }
-
-        return $this->service->sendText($sender, $conversation, $data['body']);
+        return match ($data['type'] ?? 'text') {
+            MessageType::Poll->value => $this->service->sendPoll($sender, $conversation, $data['poll']),
+            MessageType::Attachment->value => $this->service->sendAttachment($sender, $conversation, $data['attachment']),
+            MessageType::Share->value => $this->service->sendShare($sender, $conversation, $data['share']),
+            default => $this->service->sendText($sender, $conversation, $data['body']),
+        };
     }
 }
