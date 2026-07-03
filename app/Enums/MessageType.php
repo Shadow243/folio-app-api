@@ -9,6 +9,8 @@ enum MessageType: string
     case Text = 'text';
     case Poll = 'poll';
     case System = 'system';
+    case Attachment = 'attachment';
+    case Share = 'share';
 
     public function label(): string
     {
@@ -16,6 +18,8 @@ enum MessageType: string
             self::Text => 'Texte',
             self::Poll => 'Sondage',
             self::System => 'Système',
+            self::Attachment => 'Pièce jointe',
+            self::Share => 'Partage',
         };
     }
 }

@@ -20,6 +20,12 @@ interface MessageServiceInterface
     /** @param array<string, mixed> $pollData */
     public function sendPoll(User $sender, Conversation $conversation, array $pollData): Message;
 
+    /** @param array<string, mixed> $data */
+    public function sendAttachment(User $sender, Conversation $conversation, array $data): Message;
+
+    /** @param array<string, mixed> $data */
+    public function sendShare(User $sender, Conversation $conversation, array $data): Message;
+
     public function delete(User $user, Message $message): void;
 
     public function react(User $user, Message $message, string $emoji): MessageReaction;
