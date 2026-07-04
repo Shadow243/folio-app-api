@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'conversation_id', 'sender_id', 'type', 'body',
-    'poll_id', 'metadata', 'edited_at',
+    'poll_id', 'reply_to_message_id', 'metadata', 'edited_at',
 ])]
 class Message extends Model
 {
@@ -53,5 +53,15 @@ class Message extends Model
     public function reactions(): HasMany
     {
         return $this->hasMany(MessageReaction::class);
+    }
+
+    public function replyTo(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'reply_to_message_id');
+    }
+
+    public function deletions(): HasMany
+    {
+        return $this->hasMany(MessageDeletion::class);
     }
 }

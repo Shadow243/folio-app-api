@@ -13,6 +13,7 @@ use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\User;
 use App\Notifications\ConversationInvitedNotification;
+use App\Support\Broadcaster;
 use Illuminate\Support\Collection;
 
 class ParticipantRepository implements ParticipantRepositoryInterface
@@ -36,12 +37,12 @@ class ParticipantRepository implements ParticipantRepositoryInterface
             $participant->load('user');
             $participant->user?->notify(new ConversationInvitedNotification($conversation, $inviter));
 
-            event(new ParticipantUpdated($participant, 'invited'));
+            Broadcaster::emit(new ParticipantUpdated($participant, 'invited'));
 
             return $participant;
         });
 
-        event(new ConversationCreated($conversation, $userIds));
+        Broadcaster::emit(new ConversationCreated($conversation, $userIds));
 
         return $participants;
     }
@@ -67,7 +68,7 @@ class ParticipantRepository implements ParticipantRepositoryInterface
         ]);
 
         $fresh = $participant->fresh('user');
-        event(new ParticipantUpdated($fresh, 'joined'));
+        Broadcaster::emit(new ParticipantUpdated($fresh, 'joined'));
 
         return $fresh;
     }
@@ -80,7 +81,7 @@ class ParticipantRepository implements ParticipantRepositoryInterface
         ]);
 
         $fresh = $participant->fresh('user');
-        event(new ParticipantUpdated($fresh, 'declined'));
+        Broadcaster::emit(new ParticipantUpdated($fresh, 'declined'));
 
         return $fresh;
     }
@@ -92,7 +93,7 @@ class ParticipantRepository implements ParticipantRepositoryInterface
             'left_at' => now(),
         ]);
 
-        event(new ParticipantUpdated($participant->fresh('user'), 'removed'));
+        Broadcaster::emit(new ParticipantUpdated($participant->fresh('user'), 'removed'));
     }
 
     public function leave(ConversationParticipant $participant): void
@@ -102,7 +103,7 @@ class ParticipantRepository implements ParticipantRepositoryInterface
             'left_at' => now(),
         ]);
 
-        event(new ParticipantUpdated($participant->fresh('user'), 'left'));
+        Broadcaster::emit(new ParticipantUpdated($participant->fresh('user'), 'left'));
     }
 
     /** @return Collection<int, ConversationParticipant> */

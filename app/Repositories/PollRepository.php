@@ -12,6 +12,7 @@ use App\Models\Poll;
 use App\Models\PollOption;
 use App\Models\PollVote;
 use App\Models\User;
+use App\Support\Broadcaster;
 use Illuminate\Support\Facades\DB;
 
 class PollRepository implements PollRepositoryInterface
@@ -91,7 +92,7 @@ class PollRepository implements PollRepositoryInterface
     {
         $fresh = $poll->fresh(['options.votes', 'message']);
 
-        event(new PollVoteCast($fresh, $fresh->message->conversation_id));
+        Broadcaster::emit(new PollVoteCast($fresh, $fresh->message->conversation_id));
 
         return $fresh;
     }

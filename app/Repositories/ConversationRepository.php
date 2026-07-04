@@ -15,6 +15,7 @@ use App\Models\ConversationParticipant;
 use App\Models\Message;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Broadcaster;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ConversationRepository implements ConversationRepositoryInterface
@@ -119,7 +120,7 @@ class ConversationRepository implements ConversationRepositoryInterface
         $participant = $conversation->participants()->where('user_id', $user->id)->first();
 
         if ($participant !== null) {
-            event(new ParticipantUpdated($participant->fresh('user'), 'read'));
+            Broadcaster::emit(new ParticipantUpdated($participant->fresh('user'), 'read'));
         }
     }
 

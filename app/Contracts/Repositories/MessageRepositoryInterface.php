@@ -16,7 +16,7 @@ interface MessageRepositoryInterface
     public function create(array $data): Message;
 
     /** @return Collection<int, Message> */
-    public function forConversation(Conversation $conversation, ?string $beforeId = null, int $limit = 30): Collection;
+    public function forConversation(Conversation $conversation, User $user, ?string $beforeId = null, int $limit = 30): Collection;
 
     public function findOrFail(string $id): Message;
 
@@ -27,7 +27,15 @@ interface MessageRepositoryInterface
      */
     public function announce(Message $message): void;
 
-    public function softDelete(Message $message): void;
+    public function update(Message $message, string $body): Message;
+
+    public function announceUpdate(Message $message): void;
+
+    /** "Supprimer pour tout le monde" : le message devient un tombeau pour tous les participants. */
+    public function deleteForEveryone(Message $message): void;
+
+    /** "Supprimer pour moi" : masque le message uniquement pour cet utilisateur. */
+    public function deleteForMe(Message $message, User $user): void;
 
     public function react(Message $message, User $user, string $emoji): MessageReaction;
 

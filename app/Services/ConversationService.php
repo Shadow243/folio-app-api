@@ -15,6 +15,7 @@ use App\Models\ContributionGroup;
 use App\Models\Conversation;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Broadcaster;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ConversationService implements ConversationServiceInterface
@@ -42,7 +43,7 @@ class ConversationService implements ConversationServiceInterface
 
         $fresh = $conversation->fresh(['participants.user']);
 
-        event(new ConversationCreated($fresh, [$other->id]));
+        Broadcaster::emit(new ConversationCreated($fresh, [$other->id]));
 
         return $fresh;
     }

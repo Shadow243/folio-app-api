@@ -14,6 +14,6 @@ class DeleteMessageAction
 
     public function execute(User $user, Message $message): void
     {
-        $this->service->delete($user, $message);
+        $this->service->deleteForEveryone($user, $message);
     }
 }

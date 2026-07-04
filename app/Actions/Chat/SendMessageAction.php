@@ -17,11 +17,13 @@ class SendMessageAction
     /** @param array<string, mixed> $data */
     public function execute(User $sender, Conversation $conversation, array $data): Message
     {
+        $replyTo = $data['reply_to_message_id'] ?? null;
+
         return match ($data['type'] ?? 'text') {
-            MessageType::Poll->value => $this->service->sendPoll($sender, $conversation, $data['poll']),
-            MessageType::Attachment->value => $this->service->sendAttachment($sender, $conversation, $data['attachment']),
-            MessageType::Share->value => $this->service->sendShare($sender, $conversation, $data['share']),
-            default => $this->service->sendText($sender, $conversation, $data['body']),
+            MessageType::Poll->value => $this->service->sendPoll($sender, $conversation, $data['poll'], $replyTo),
+            MessageType::Attachment->value => $this->service->sendAttachment($sender, $conversation, $data['attachment'], $replyTo),
+            MessageType::Share->value => $this->service->sendShare($sender, $conversation, $data['share'], $replyTo),
+            default => $this->service->sendText($sender, $conversation, $data['body'], $replyTo),
         };
     }
 }

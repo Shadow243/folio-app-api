@@ -9,9 +9,9 @@ use App\Contracts\Repositories\PollRepositoryInterface;
 use App\Contracts\Services\MessageServiceInterface;
 use App\Enums\InvitationStatus;
 use App\Enums\MessageType;
+use App\Models\ContributionGroup;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
-use App\Models\ContributionGroup;
 use App\Models\Message;
 use App\Models\MessageReaction;
 use App\Models\Project;
@@ -36,10 +36,10 @@ class MessageService implements MessageServiceInterface
     {
         $this->assertActiveParticipant($conversation, $user);
 
-        return $this->repository->forConversation($conversation, $beforeId, $limit);
+        return $this->repository->forConversation($conversation, $user, $beforeId, $limit);
     }
 
-    public function sendText(User $sender, Conversation $conversation, string $body): Message
+    public function sendText(User $sender, Conversation $conversation, string $body, ?string $replyToMessageId = null): Message
     {
         $this->assertActiveParticipant($conversation, $sender);
 
@@ -48,23 +48,25 @@ class MessageService implements MessageServiceInterface
             'sender_id' => $sender->id,
             'type' => MessageType::Text,
             'body' => $body,
+            'reply_to_message_id' => $this->resolveReplyTo($conversation, $replyToMessageId),
         ]);
 
         $this->repository->announce($message);
 
-        return $message->fresh(['sender', 'reactions']);
+        return $message->fresh(['sender', 'reactions', 'replyTo.sender', 'replyTo.poll']);
     }
 
     /** @param array<string, mixed> $pollData */
-    public function sendPoll(User $sender, Conversation $conversation, array $pollData): Message
+    public function sendPoll(User $sender, Conversation $conversation, array $pollData, ?string $replyToMessageId = null): Message
     {
         $this->assertActiveParticipant($conversation, $sender);
 
-        $message = DB::transaction(function () use ($sender, $conversation, $pollData): Message {
+        $message = DB::transaction(function () use ($sender, $conversation, $pollData, $replyToMessageId): Message {
             $message = $this->repository->create([
                 'conversation_id' => $conversation->id,
                 'sender_id' => $sender->id,
                 'type' => MessageType::Poll,
+                'reply_to_message_id' => $this->resolveReplyTo($conversation, $replyToMessageId),
             ]);
 
             $poll = $this->pollRepository->createWithOptions($message, $sender, $pollData);
@@ -75,11 +77,11 @@ class MessageService implements MessageServiceInterface
 
         $this->repository->announce($message);
 
-        return $message->fresh(['sender', 'reactions', 'poll.options']);
+        return $message->fresh(['sender', 'reactions', 'poll.options', 'replyTo.sender', 'replyTo.poll']);
     }
 
     /** @param array<string, mixed> $data */
-    public function sendAttachment(User $sender, Conversation $conversation, array $data): Message
+    public function sendAttachment(User $sender, Conversation $conversation, array $data, ?string $replyToMessageId = null): Message
     {
         $this->assertActiveParticipant($conversation, $sender);
 
@@ -104,6 +106,7 @@ class MessageService implements MessageServiceInterface
             'conversation_id' => $conversation->id,
             'sender_id' => $sender->id,
             'type' => MessageType::Attachment,
+            'reply_to_message_id' => $this->resolveReplyTo($conversation, $replyToMessageId),
             'metadata' => [
                 'kind' => $kind,
                 'path' => $path,
@@ -115,11 +118,11 @@ class MessageService implements MessageServiceInterface
 
         $this->repository->announce($message);
 
-        return $message->fresh(['sender', 'reactions']);
+        return $message->fresh(['sender', 'reactions', 'replyTo.sender', 'replyTo.poll']);
     }
 
     /** @param array<string, mixed> $data */
-    public function sendShare(User $sender, Conversation $conversation, array $data): Message
+    public function sendShare(User $sender, Conversation $conversation, array $data, ?string $replyToMessageId = null): Message
     {
         $this->assertActiveParticipant($conversation, $sender);
 
@@ -133,12 +136,13 @@ class MessageService implements MessageServiceInterface
             'conversation_id' => $conversation->id,
             'sender_id' => $sender->id,
             'type' => MessageType::Share,
+            'reply_to_message_id' => $this->resolveReplyTo($conversation, $replyToMessageId),
             'metadata' => $snapshot,
         ]);
 
         $this->repository->announce($message);
 
-        return $message->fresh(['sender', 'reactions']);
+        return $message->fresh(['sender', 'reactions', 'replyTo.sender', 'replyTo.poll']);
     }
 
     /** @return array<string, mixed> */
@@ -185,11 +189,32 @@ class MessageService implements MessageServiceInterface
         ];
     }
 
-    public function delete(User $user, Message $message): void
+    public function edit(User $user, Message $message, string $body): Message
+    {
+        abort_unless($message->sender_id === $user->id, 403, 'Vous ne pouvez modifier que vos propres messages.');
+        abort_unless($message->type === MessageType::Text, 422, 'Seuls les messages texte peuvent être modifiés.');
+        abort_if($message->trashed(), 422, 'Ce message a été supprimé.');
+
+        $message = $this->repository->update($message, $body);
+        $this->repository->announceUpdate($message);
+
+        return $message->fresh(['sender', 'reactions', 'replyTo.sender', 'replyTo.poll']);
+    }
+
+    public function deleteForEveryone(User $user, Message $message): void
     {
         abort_unless($message->sender_id === $user->id, 403, 'Vous ne pouvez supprimer que vos propres messages.');
 
-        $this->repository->softDelete($message);
+        $this->repository->deleteForEveryone($message);
+        $this->repository->announceUpdate($message);
+    }
+
+    public function deleteForMe(User $user, Message $message): void
+    {
+        $message->loadMissing('conversation');
+        $this->assertActiveParticipant($message->conversation, $user);
+
+        $this->repository->deleteForMe($message, $user);
     }
 
     public function react(User $user, Message $message, string $emoji): MessageReaction
@@ -208,6 +233,22 @@ class MessageService implements MessageServiceInterface
         $this->assertActiveParticipant($message->conversation, $user);
 
         $this->repository->unreact($message, $user);
+    }
+
+    private function resolveReplyTo(Conversation $conversation, ?string $replyToMessageId): ?string
+    {
+        if ($replyToMessageId === null) {
+            return null;
+        }
+
+        $exists = Message::withTrashed()
+            ->where('id', $replyToMessageId)
+            ->where('conversation_id', $conversation->id)
+            ->exists();
+
+        abort_unless($exists, 422, 'Message cité introuvable dans cette conversation.');
+
+        return $replyToMessageId;
     }
 
     private function assertActiveParticipant(Conversation $conversation, User $user): void

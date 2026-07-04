@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Chat;
 
 use App\Actions\Chat\DeleteMessageAction;
+use App\Actions\Chat\DeleteMessageForMeAction;
+use App\Actions\Chat\EditMessageAction;
 use App\Actions\Chat\ListMessagesAction;
 use App\Actions\Chat\ReactToMessageAction;
 use App\Actions\Chat\SendMessageAction;
@@ -34,6 +36,7 @@ class MessageController extends Controller
         $data = $request->validate([
             'type' => ['sometimes', 'in:text,poll,attachment,share'],
             'body' => ['required_if:type,text', 'nullable', 'string', 'max:4000'],
+            'reply_to_message_id' => ['sometimes', 'nullable', 'uuid'],
 
             'poll' => ['required_if:type,poll', 'array'],
             'poll.question' => ['required_if:type,poll', 'string', 'max:255'],
@@ -56,7 +59,23 @@ class MessageController extends Controller
         return response()->json(new MessageResource($message), 201);
     }
 
+    public function update(Request $request, Conversation $conversation, Message $message, EditMessageAction $action): JsonResponse
+    {
+        $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
+
+        $message = $action->execute($request->user(), $message, $data['body']);
+
+        return response()->json(new MessageResource($message));
+    }
+
     public function destroy(Request $request, Conversation $conversation, Message $message, DeleteMessageAction $action): JsonResponse
+    {
+        $action->execute($request->user(), $message);
+
+        return response()->json(null, 204);
+    }
+
+    public function destroyForMe(Request $request, Conversation $conversation, Message $message, DeleteMessageForMeAction $action): JsonResponse
     {
         $action->execute($request->user(), $message);
 

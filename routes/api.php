@@ -106,7 +106,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
             Route::get('{conversation}/messages', [MessageController::class, 'index'])->name('messages.index');
             Route::post('{conversation}/messages', [MessageController::class, 'store'])->name('messages.store');
+            Route::patch('{conversation}/messages/{message}', [MessageController::class, 'update'])->name('messages.update');
             Route::delete('{conversation}/messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+            Route::delete('{conversation}/messages/{message}/mine', [MessageController::class, 'destroyForMe'])->name('messages.destroy-for-me');
             Route::post('{conversation}/messages/{message}/react', [MessageController::class, 'react'])->name('messages.react');
             Route::delete('{conversation}/messages/{message}/react', [MessageController::class, 'unreact'])->name('messages.unreact');
 

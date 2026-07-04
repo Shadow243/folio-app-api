@@ -8,11 +8,14 @@ use App\Contracts\Repositories\MessageRepositoryInterface;
 use App\Enums\MessageType;
 use App\Events\Chat\MessageReactionUpdated;
 use App\Events\Chat\MessageSent;
+use App\Events\Chat\MessageUpdated;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageDeletion;
 use App\Models\MessageReaction;
 use App\Models\User;
 use App\Services\ExpoPushService;
+use App\Support\Broadcaster;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -25,14 +28,18 @@ class MessageRepository implements MessageRepositoryInterface
     }
 
     /** @return Collection<int, Message> */
-    public function forConversation(Conversation $conversation, ?string $beforeId = null, int $limit = 30): Collection
+    public function forConversation(Conversation $conversation, User $user, ?string $beforeId = null, int $limit = 30): Collection
     {
-        $query = Message::where('conversation_id', $conversation->id)
-            ->with(['sender', 'reactions', 'poll.options.votes'])
+        // Les messages "supprimés pour tout le monde" restent dans la liste (tombeau rendu
+        // par MessageResource) ; ceux "supprimés pour moi" par CET utilisateur sont exclus.
+        $query = Message::withTrashed()
+            ->where('conversation_id', $conversation->id)
+            ->whereDoesntHave('deletions', fn ($q) => $q->where('user_id', $user->id))
+            ->with(['sender', 'reactions', 'poll.options.votes', 'replyTo.sender', 'replyTo.poll'])
             ->orderByDesc('created_at');
 
         if ($beforeId !== null) {
-            $cursor = Message::find($beforeId);
+            $cursor = Message::withTrashed()->find($beforeId);
 
             if ($cursor !== null) {
                 // Formater explicitement en chaîne avec microsecondes : le binding automatique
@@ -47,7 +54,9 @@ class MessageRepository implements MessageRepositoryInterface
 
     public function findOrFail(string $id): Message
     {
-        return Message::with(['sender', 'reactions', 'poll.options.votes'])->findOrFail($id);
+        return Message::withTrashed()
+            ->with(['sender', 'reactions', 'poll.options.votes', 'replyTo.sender', 'replyTo.poll'])
+            ->findOrFail($id);
     }
 
     public function announce(Message $message): void
@@ -56,7 +65,7 @@ class MessageRepository implements MessageRepositoryInterface
         $conversation = $message->conversation;
         $conversation->update(['last_message_at' => now()]);
 
-        event(new MessageSent($message));
+        Broadcaster::emit(new MessageSent($message));
 
         $push = app(ExpoPushService::class);
 
@@ -85,9 +94,26 @@ class MessageRepository implements MessageRepositoryInterface
         );
     }
 
-    public function softDelete(Message $message): void
+    public function update(Message $message, string $body): Message
+    {
+        $message->update(['body' => $body, 'edited_at' => now()]);
+
+        return $message;
+    }
+
+    public function announceUpdate(Message $message): void
+    {
+        Broadcaster::emit(new MessageUpdated($message->fresh(['sender', 'reactions', 'poll.options.votes', 'replyTo.sender', 'replyTo.poll'])));
+    }
+
+    public function deleteForEveryone(Message $message): void
     {
         $message->delete();
+    }
+
+    public function deleteForMe(Message $message, User $user): void
+    {
+        MessageDeletion::firstOrCreate(['message_id' => $message->id, 'user_id' => $user->id]);
     }
 
     public function react(Message $message, User $user, string $emoji): MessageReaction
@@ -97,7 +123,7 @@ class MessageRepository implements MessageRepositoryInterface
             ['emoji' => $emoji],
         );
 
-        event(new MessageReactionUpdated($message->fresh(['reactions'])));
+        Broadcaster::emit(new MessageReactionUpdated($message->fresh(['reactions'])));
 
         return $reaction;
     }
@@ -106,6 +132,6 @@ class MessageRepository implements MessageRepositoryInterface
     {
         MessageReaction::where('message_id', $message->id)->where('user_id', $user->id)->delete();
 
-        event(new MessageReactionUpdated($message->fresh(['reactions'])));
+        Broadcaster::emit(new MessageReactionUpdated($message->fresh(['reactions'])));
     }
 }
